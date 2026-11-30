@@ -4,6 +4,9 @@ Changes to the AH Premium addon, newest first.
 
 ## Unreleased
 
+- AH Premium now records the time Auctionator last updated prices on your realm, since Auctionator itself only keeps the date. It shows under the price breakdown, and `/ahp scan` prints it. Any Auctionator search counts as an update, not only a full scan.
+- New "Stale after (hours)" setting marks prices stale when that last update is older than the limit. It's off (0) by default, so the existing day limit still applies alone.
+
 ## 1.2.1 (2026-11-25)
 
 - Bag refreshes do a little less work when checking smelting advice. No visible change.

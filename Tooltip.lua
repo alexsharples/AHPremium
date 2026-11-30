@@ -89,6 +89,10 @@ local function addLines(tooltip, data)
       tooltip:AddDoubleLine("  Stack x" .. count .. ": AH after cut / vendor",
         money(r.ahNet * count) .. " / " .. money(r.vendorPrice * count), 0.7, 0.7, 0.7, 1, 1, 1)
     end
+    local scanned = SW.LastScanText()
+    if scanned then
+      tooltip:AddDoubleLine("  Auctionator last updated", scanned, 0.7, 0.7, 0.7, 1, 1, 1)
+    end
   end
   for _, p in ipairs(r.smelt or {}) do
     tooltip:AddDoubleLine("  Smelted: " .. p.label, money(p.net), 0.7, 0.7, 0.7, 1, 1, 1)

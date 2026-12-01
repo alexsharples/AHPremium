@@ -31,7 +31,7 @@ How to work in this repo. Read AGENTS.md first: it covers the addon's rules (lig
 - PowerShell 5.1 mangles quotes in here-strings passed to `git commit -m`. Write the message to a file in the scratchpad and use `git commit -F <file>`. Do the same for PR bodies with `gh pr create --body-file`.
 - Keep the PR description in step with the branch. If later commits change the scope, update it with `gh pr edit <n> --body-file`.
 - The PR description has a testing checklist. Tick only what was run in game.
-- `CHANGELOG.md` covers the addon only: changes to its code or assets (the `.lua` and `.toc` files, and any textures or other media it loads), which need a new tag and release. A PR that changes them adds a line to the Unreleased section, written for players. Comment-only code changes, and PRs that only change docs or workflow (AGENTS.md, CLAUDE.md, README.md, `.gitattributes`), don't add one.
+- `CHANGELOG.md` covers the addon only: changes to its code or assets (the `.lua` and `.toc` files, and any textures or other media it loads), which need a new tag and release. A PR that changes them adds a line to the Unreleased section, written for players. If there's no Unreleased heading, the PR adds it above the latest version. Comment-only code changes, and PRs that only change docs or workflow (AGENTS.md, CLAUDE.md, README.md, `.gitattributes`), don't add one.
 
 ## Reviews
 
@@ -72,6 +72,6 @@ How to work in this repo. Read AGENTS.md first: it covers the addon's rules (lig
 - Older tags (`v1.0`, `v1.1`) predate this rule. Leave them as they are; never move or rename a published tag.
 - Follow the release steps in AGENTS.md: bump `## Version:` in the TOC on the branch before merging, tag the merge commit, build the zip from the tag with `git archive`.
 - Publish untested builds as GitHub pre-releases. Mark one Latest only after the user confirms it works in game.
-- On the version-bump branch, move the Unreleased lines in `CHANGELOG.md` under a `## <version> (<date>)` heading and leave Unreleased empty. The date is the day of the merge. Tag the merge commit that same day; if the merge slips, correct the date before merging.
+- On the version-bump branch, move the Unreleased lines in `CHANGELOG.md` under a `## <version> (<date>)` heading and remove the empty Unreleased heading, so the changelog doesn't look as if the release is pending. The date is the day of the merge. Tag the merge commit that same day; if the merge slips, correct the date before merging.
 - Release notes are for players: take that version's changelog lines, and add the Auctionator requirement and install line. If the release adds or renames a file or changes the TOC, also tell players to restart the game rather than `/reload`. Match the style of earlier releases.
 - New dev-only files (like this one) go in `.gitattributes` as `export-ignore` so they stay out of the zip.

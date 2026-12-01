@@ -7,6 +7,7 @@ Changes to the AH Premium addon, newest first.
 - AH Premium now records the time Auctionator last updated prices on your realm, since Auctionator itself only keeps the date. It shows under the price breakdown, and `/ahp scan` prints it. Any Auctionator search counts as an update, not only a full scan.
 - New "Stale after (hours)" setting marks prices stale when that last update is older than the limit. It's off (0) by default, so the existing day limit still applies alone.
 - "Stale after (days)" can now be set to 0, so only prices Auctionator saw today count as fresh. Pair it with the hours setting for a tighter limit.
+- Optional Journalator support. If you have Journalator installed, AH Premium checks how often you've sold an item before telling you to list it. Items that rarely sell, or are priced above anything you've sold them for, get "hold, list later" or "vendor it" instead, and the tooltip shows your chance of selling. Needs at least 3 past listings of the item. New settings: "Use Journalator sale history" and "Minimum sale rate" (default 50%). Hold items get no bag coin.
 
 ## 1.2.1 (2026-11-25)
 

@@ -7,6 +7,7 @@ SW.AH_CUT = 0.05
 SW.defaults = {
   thresholdPct = 10, -- AH net must beat vendor by this many percent
   staleDays = 1,
+  staleHours = 0, -- 0 is off; otherwise also stale when Auctionator last updated this realm longer ago
   includeJunk = false, -- grey (poor quality) items are skipped unless this is on
   showTooltip = true,
   showPriceBreakdown = false, -- price lines under the tooltip verdict
@@ -23,11 +24,36 @@ local function initDB()
     end
   end
   AHPremiumDB.vendorItems = AHPremiumDB.vendorItems or {} -- [itemID] = true, learned at vendors
+  AHPremiumDB.lastScan = AHPremiumDB.lastScan or {} -- [realm] = time() of Auctionator's last price update
   SW.db = AHPremiumDB
 
   AHPremiumCharDB = AHPremiumCharDB or {}
   AHPremiumCharDB.ignored = AHPremiumCharDB.ignored or {} -- [itemID] = true
   SW.charDB = AHPremiumCharDB
+
+  -- Auctionator only stores the day an item was seen, so keep our own clock time.
+  -- The callback gets no details: a full scan and a one-item search look the same.
+  if Auctionator and Auctionator.API and Auctionator.API.v1 and Auctionator.API.v1.RegisterForDBUpdate then
+    pcall(Auctionator.API.v1.RegisterForDBUpdate, SW.callerID, function()
+      SW.db.lastScan[GetRealmName()] = time()
+    end)
+  end
+end
+
+function SW.LastScan()
+  return SW.db and SW.db.lastScan[GetRealmName()]
+end
+
+-- "14:32 (3h ago)", or with the date when it wasn't today. nil if never recorded.
+function SW.LastScanText()
+  local t = SW.LastScan()
+  if not t then return nil end
+  local mins = math.max(0, math.floor((time() - t) / 60))
+  local ago = mins < 60 and mins .. "m"
+    or mins < 2880 and math.floor(mins / 60) .. "h"
+    or math.floor(mins / 1440) .. "d"
+  local when = date("%Y%m%d", t) == date("%Y%m%d") and date("%H:%M", t) or date("%d %b %H:%M", t)
+  return when .. " (" .. ago .. " ago)"
 end
 
 function SW.ItemID(link)
@@ -54,7 +80,8 @@ end
 --   verdict: "ah", "vendor", "smelt", "ahonly", "nodata"
 --   ahPrice / vendorPrice: per item, copper. ahNet is ahPrice after the AH cut.
 --   pct: ahNet / vendorPrice - 1, or the best bar's for "smelt" (nil when vendorPrice is 0)
---   stale: true when the AH price is older than staleDays
+--   stale: true when the AH price is older than staleDays, or this realm's last
+--     Auctionator update is older than staleHours (when that's on)
 --   smelt: bar prices for ores the player can smelt; smeltBar: the best, when verdict is "smelt"
 --   rest: { verdict, pct, smeltBar, stale } for ore left over when smeltBar.limit caps an alloy
 -- notInBags: how many of the item are on show outside the bags (a loot slot), so
@@ -88,6 +115,9 @@ function SW.Evaluate(link, isBound, notInBags)
   if ahPrice then
     -- Auctionator returns nil for age when the last sighting was over 21 days ago.
     result.stale = (age == nil) or (age > SW.db.staleDays)
+    -- With no update recorded yet (first login on this version), the day rule decides alone.
+    local last = SW.db.staleHours > 0 and SW.LastScan()
+    if last and time() - last > SW.db.staleHours * 3600 then result.stale = true end
     result.ahNet = ahPrice * (1 - SW.AH_CUT)
     if sellPrice == 0 then
       result.verdict = "ahonly"

@@ -2,7 +2,7 @@
 
 Guidance for AI agents and tools working in this repo. Read it before changing anything.
 
-AH Premium is a small World of Warcraft: Forever addon. It reads Auctionator's last-scanned price, compares it with the vendor price, and shows a verdict on tooltips and bag slots. **Keeping it lightweight is the main goal.**
+AH Premium is a small addon for World of Warcraft: Forever and Retail. It reads Auctionator's last-scanned price, compares it with the vendor price, and shows a verdict on tooltips and bag slots. **Keeping it lightweight is the main goal.**
 
 ## Keep it lightweight
 
@@ -29,7 +29,8 @@ Options.lua     Settings panel and /ahp slash commands
 
 ## Rules that are easy to break
 
-- **Interface number is `16001`** (the Forever client). Retail's `120105` makes the client hide the addon as out of date.
+- **The TOC lists both Interface numbers:** `120105` (Retail) and `16001` (the Forever client). A client hides an addon whose number it doesn't recognise as out of date, so keep both. If Forever turns out not to read a comma-separated list, switch to a flavour-suffixed `AHPremium_Mainline.toc` for Retail.
+- **One codebase for both clients.** Use only API that exists on both, and where it differs, test for the function rather than the client (as `Core.lua` does for `C_MerchantFrame`). Add a `WOW_PROJECT_ID` check only if there's no other way.
 - **Auctionator is a hard dependency.** Use only `Auctionator.API.v1.*`, called through `pcall`, with `"AHPremium"` as the caller ID. Don't read its internal tables.
 - **Journalator is optional.** Use only `Journalator.API.v1.*`, called through `pcall` with `"AHPremium"`, and never read its saved variables. Everything must work the same without it, and without its Statistics module (the base addon's API functions are stubs).
 - **Saved variables:** `AHPremiumDB` (account) and `AHPremiumCharDB` (per character, holds `ignored[itemID]`). Renaming either wipes users' settings, so don't without a migration.
@@ -42,7 +43,7 @@ Options.lua     Settings panel and /ahp slash commands
 
 There is no test harness, and no Lua compiler is required. Check in game:
 
-1. `/reload` (full restart if the TOC or file list changed) and confirm no Lua errors (`/console scriptErrors 1`).
+1. `/reload` (full restart if the TOC or file list changed) and confirm no Lua errors (`/console scriptErrors 1`). Do this on both Retail and Forever.
 2. Hover a tradeable item in the loot window and in a bag. Both should show a verdict.
 3. Change a setting and check bag icons refresh. Check ignore, unignore and the `/ahp list` window.
 
@@ -58,6 +59,6 @@ Say what was and wasn't verified. Don't claim a check passed if it was only read
 
 - **Ask before anything outward-facing:** pushing, tagging, creating releases, or touching the user's WoW folder. Approval for one doesn't cover the next. The one standing exception is posting review comments on a PR the user asked to have reviewed (see CLAUDE.md).
 - Commits: imperative subject, a short body saying why, plus the attribution trailer the harness specifies. On PowerShell 5.1, write the message to a file and use `git commit -F <file>`. Passing a here-string to `git commit -m` breaks when the message contains quotes.
-- The game folder holds a **junction** to this repo at `...\_forever_\Interface\AddOns\AHPremium`. Remove it with `rmdir` on the link, never a recursive delete.
+- The game folders hold **junctions** to this repo at `...\_forever_\Interface\AddOns\AHPremium` and, for Retail, `...\_retail_\Interface\AddOns\AHPremium`. Remove one with `rmdir` on the link, never a recursive delete.
 - Releases are tags named `v<version>`, using semantic versioning (for example `v1.2.1`; see CLAUDE.md for what counts as major, minor or patch), with a zip built from the committed tag: `git archive --format=zip --prefix=AHPremium/ -o AHPremium-<version>.zip v<version>`. Bump `## Version:` in the TOC and move the Unreleased entries in `CHANGELOG.md` under the new version first. `CHANGELOG.md` covers addon changes only: a PR that changes the addon's code or assets adds an entry, or it's blocked (see CLAUDE.md). It ships in the zip for players. `.gitattributes` marks `AGENTS.md`, `CLAUDE.md`, `README.md` and itself as `export-ignore`, so they stay out of the zip. Always build it with `git archive` (not by zipping the folder), and add any new dev-only file to `.gitattributes`.
 - Licence is GPL-3.0. Don't add code with an incompatible licence.

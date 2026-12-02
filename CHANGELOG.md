@@ -2,6 +2,10 @@
 
 Changes to the AH Premium addon, newest first.
 
+## Unreleased
+
+- AH Premium now also loads on the Retail client. Warbound items, which can't be listed on the AH, are skipped there.
+
 ## 1.3.1 (2026-12-03)
 
 - "Stale after (hours)" now replaces the day limit while it's on, instead of adding to it. Before, an item the last scan didn't list could still show as stale straight after a scan. Prices Auctionator hasn't seen in over 21 days are still always stale.

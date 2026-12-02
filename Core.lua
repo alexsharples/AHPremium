@@ -106,8 +106,9 @@ function SW.Evaluate(link, isBound, notInBags)
 
   if quality == 0 and not SW.db.includeJunk then return nil end
 
-  -- Soulbound, bind on pickup and quest items can't go on the AH.
-  if isBound or bindType == 1 or bindType == 4 then return nil end
+  -- Soulbound, bind on pickup and quest items can't go on the AH. Neither can Retail's
+  -- Warbound items (7, 8). Warbound until equipped (9) can, until it's equipped.
+  if isBound or bindType == 1 or bindType == 4 or bindType == 7 or bindType == 8 then return nil end
 
   local ahPrice, age
   if Auctionator and Auctionator.API and Auctionator.API.v1 then

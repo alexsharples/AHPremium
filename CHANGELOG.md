@@ -2,6 +2,10 @@
 
 Changes to the AH Premium addon, newest first.
 
+## Unreleased
+
+- "Stale after (hours)" now replaces the day limit while it's on, instead of adding to it. Before, an item the last scan didn't list could still show as stale straight after a scan. Prices Auctionator hasn't seen in over 21 days are still always stale.
+
 ## 1.3.0 (2026-12-01)
 
 - AH Premium now records the time Auctionator last updated prices on your realm, since Auctionator itself only keeps the date. It shows under the price breakdown, and `/ahp scan` prints it. Any Auctionator search counts as an update, not only a full scan.

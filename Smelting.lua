@@ -40,10 +40,14 @@ local function freshAHNet(itemID, anyAge)
   if not ok or not price then return nil end
   if not anyAge then
     local okAge, age = pcall(api.GetAuctionAgeByItemID, SW.callerID, itemID)
-    if not okAge or age == nil or age > SW.db.staleDays then return nil end
-    -- Same hours rule as SW.Evaluate, since smeltOver treats bar prices as fresh.
+    if not okAge or age == nil then return nil end
+    -- Same rule as SW.Evaluate, since smeltOver treats bar prices as fresh.
     local last = SW.db.staleHours > 0 and SW.LastScan()
-    if last and time() - last > SW.db.staleHours * 3600 then return nil end
+    if last then
+      if time() - last > SW.db.staleHours * 3600 then return nil end
+    elseif age > SW.db.staleDays then
+      return nil
+    end
   end
   return price * (1 - SW.AH_CUT)
 end

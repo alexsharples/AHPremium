@@ -85,8 +85,9 @@ end
 --   verdict: "ah", "hold", "vendor", "smelt", "ahonly", "nodata"
 --   ahPrice / vendorPrice: per item, copper. ahNet is ahPrice after the AH cut.
 --   pct: ahNet / vendorPrice - 1, or the best bar's for "smelt" (nil when vendorPrice is 0)
---   stale: true when the AH price is older than staleDays, or this realm's last
---     Auctionator update is older than staleHours (when that's on)
+--   stale: true when the AH price is older than staleDays, or, when staleHours is
+--     on and an update is recorded, when this realm's last Auctionator update is
+--     older than staleHours instead (prices over 21 days old are always stale)
 --   smelt: bar prices for ores the player can smelt; smeltBar: the best, when verdict is "smelt"
 --   rest: { verdict, pct, smeltBar, stale, saleChance } for ore left over when smeltBar.limit caps an alloy
 --   saleChance, sold, failed: from Journalator's sale history, when it was used
@@ -121,10 +122,14 @@ function SW.Evaluate(link, isBound, notInBags)
   local result = { vendorPrice = sellPrice, ahPrice = ahPrice }
   if ahPrice then
     -- Auctionator returns nil for age when the last sighting was over 21 days ago.
-    result.stale = (age == nil) or (age > SW.db.staleDays)
-    -- With no update recorded yet (first login on this version), the day rule decides alone.
+    -- When the hours rule is on and an update is recorded, it replaces the day rule.
+    -- With no update recorded yet (first login on this version), the day rule decides.
     local last = SW.db.staleHours > 0 and SW.LastScan()
-    if last and time() - last > SW.db.staleHours * 3600 then result.stale = true end
+    if last then
+      result.stale = (age == nil) or (time() - last > SW.db.staleHours * 3600)
+    else
+      result.stale = (age == nil) or (age > SW.db.staleDays)
+    end
     result.ahNet = ahPrice * (1 - SW.AH_CUT)
     if sellPrice == 0 then
       result.verdict = "ahonly"

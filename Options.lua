@@ -29,10 +29,10 @@ local function register()
     "How much more (after the 5% AH cut) the AH price must be than the vendor price before AH Premium says to sell on the AH.",
     0, 500, 5, "%d%%")
   addSlider("staleDays", "Stale after (days)",
-    "AH prices last seen longer ago than this are marked stale and get no bag icon. Auctionator counts whole calendar days, so 0 means only prices seen today count as fresh.",
+    "AH prices last seen longer ago than this are marked stale and get no bag icon. Auctionator counts whole calendar days, so 0 means only prices seen today count as fresh. Ignored while \"Stale after (hours)\" is on.",
     0, 21, 1, "%d")
   addSlider("staleHours", "Stale after (hours)",
-    "Also mark prices stale when Auctionator last updated them on this realm longer ago than this. 0 turns it off. Any Auctionator search counts as an update, not only a full scan.",
+    "Mark prices stale when Auctionator last updated them on this realm longer ago than this, instead of using the day limit. 0 turns it off. Any Auctionator search counts as an update, not only a full scan.",
     0, 48, 1, "%d")
   addCheckbox("showTooltip", "Show tooltip line", "Add the AH Premium verdict to item tooltips.")
   addCheckbox("showPriceBreakdown", "Show price breakdown",

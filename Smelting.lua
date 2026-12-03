@@ -40,20 +40,17 @@ local function freshAHNet(itemID, anyAge)
   if not ok or not price then return nil end
   if not anyAge then
     local okAge, age = pcall(api.GetAuctionAgeByItemID, SW.callerID, itemID)
-    if not okAge or age == nil then return nil end
     -- Same rule as SW.Evaluate, since smeltOver treats bar prices as fresh.
-    local last = SW.db.staleHours > 0 and SW.LastScan()
-    if last then
-      if time() - last > SW.db.staleHours * 3600 then return nil end
-    elseif age > SW.db.staleDays then
-      return nil
-    end
+    if not okAge or SW.IsStale(age) then return nil end
   end
   return price * (1 - SW.AH_CUT)
 end
 
+-- nil until the client has the item cached; asks for it so a later check has it.
 local function vendorPrice(itemID)
-  return select(11, C_Item.GetItemInfo(itemID)) or 0
+  local price = select(11, C_Item.GetItemInfo(itemID))
+  if not price then C_Item.RequestLoadItemDataByID(itemID) end
+  return price
 end
 
 -- How many of the alloy partner are in the bags, as itself or as ore the player can smelt into it.
@@ -66,16 +63,25 @@ end
 
 -- The best the partner would fetch on its own, as itself or as its ore. Stale prices
 -- count here: dropping them would undervalue the partner and flatter the alloy.
+-- nil while a vendor price isn't known yet, for the same reason.
 local function partnerValue(id)
-  local value = math.max(freshAHNet(id, true) or 0, vendorPrice(id))
+  local vendor = vendorPrice(id)
+  if not vendor then return nil end
+  local value = math.max(freshAHNet(id, true) or 0, vendor)
   local ore = oreForBar[id]
-  if ore then value = math.max(value, freshAHNet(ore, true) or 0, vendorPrice(ore)) end
+  if ore then
+    local oreVendor = vendorPrice(ore)
+    if not oreVendor then return nil end
+    value = math.max(value, freshAHNet(ore, true) or 0, oreVendor)
+  end
   return value
 end
 
 -- Per-ore value after the AH cut for each bar the player can actually make. An alloy
--- short of partners for every ore carries `limit`, the ore it can take. notInBags is
--- ore the player is about to have but isn't in the bags yet, such as a loot slot.
+-- short of partners for every ore carries `limit`, the ore it can take. With none of
+-- the ore in hand (hovering it on the AH or a vendor), the partners are the limit too.
+-- notInBags is ore the player is about to have but isn't in the bags yet, such as a
+-- loot slot.
 -- Called from SW.Evaluate; returns nil for anything that isn't a smeltable ore.
 function SW.SmeltPrices(itemID, notInBags)
   local r = itemID and oreRecipes[itemID]
@@ -98,10 +104,11 @@ function SW.SmeltPrices(itemID, notInBags)
     if mine[1] == r.bar and knows(a.spell) and partners > 0 then
       local alloyNet = freshAHNet(a.bar)
       -- The alloy uses up the partner too, so subtract what it would fetch on its own.
-      if alloyNet then
-        add(a.name .. " (with " .. partner[2] .. ")", (a.yield * alloyNet - partnerValue(partner[1])) / ores,
+      local partnerNet = alloyNet and partnerValue(partner[1])
+      if partnerNet then
+        add(a.name .. " (with " .. partner[2] .. ")", (a.yield * alloyNet - partnerNet) / ores,
           a.name .. " after cut, less the " .. partner[2],
-          partners < oreCount and partners or nil)
+          (oreCount == 0 or partners < oreCount) and partners or nil)
       end
     end
   end

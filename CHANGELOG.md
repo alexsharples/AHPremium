@@ -2,6 +2,18 @@
 
 Changes to the AH Premium addon, newest first.
 
+## Unreleased
+
+- Looting and other bag changes no longer make AH Premium recheck bags that aren't open. No visible change, just less work.
+- Fixed the ignored items window not updating when you used `/ahp ignore` or `/ahp unignore` while it was open.
+- The check for bound items in tooltips now reads every "Soulbound", "Binds when picked up" and account-bound line, even if the game client doesn't define one of them. Before, one missing could stop the check early and let a bound item get advice.
+- Fixed Bronze or Steel advice sometimes looking better than it was, right after login, before the game had loaded the other half's vendor price. The alloy is now left out until that price is known, usually by the next hover.
+- Fixed "Stale after (hours)" counting an Auctionator scan on one faction as fresh prices for the other. Each faction on a realm now keeps its own last update time, as Auctionator keeps its own prices. Until you next scan or search at the AH on each faction, the day limit applies.
+- Fixed bag coins in Bagnon not updating when you change a setting, ignore an item or close the auction house. They used to wait until Bagnon redrew the slot.
+- Item prices and smelted bar prices now share one staleness check. No visible change.
+- Fixed "Ignore vendor-bought items" sometimes missing items the first time you opened a vendor, before the game had loaded them. They're now learned on that first visit.
+- Hovering ore you don't have, on the AH or at a vendor, now splits the Bronze or Steel advice by how many partners you carry, the same as when you have more ore than partners. Before, it read as if any amount could go to the alloy.
+
 ## 1.3.2 (2026-12-04)
 
 - Fixed recipe tooltips (patterns, plans and the like) sometimes giving advice based on the price of the item they craft instead of the recipe itself.

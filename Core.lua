@@ -18,6 +18,12 @@ SW.defaults = {
   minSaleRatePct = 50, -- below this chance of selling, an AH item becomes hold or vendor
 }
 
+-- On Forever, Auctionator keeps separate prices per faction, so a scan on one
+-- faction says nothing about how fresh the other's prices are.
+local function scanKey()
+  return GetRealmName() .. " " .. (UnitFactionGroup("player") or "")
+end
+
 local function initDB()
   AHPremiumDB = AHPremiumDB or {}
   for k, v in pairs(SW.defaults) do
@@ -26,7 +32,7 @@ local function initDB()
     end
   end
   AHPremiumDB.vendorItems = AHPremiumDB.vendorItems or {} -- [itemID] = true, learned at vendors
-  AHPremiumDB.lastScan = AHPremiumDB.lastScan or {} -- [realm] = time() of Auctionator's last price update
+  AHPremiumDB.lastScan = AHPremiumDB.lastScan or {} -- ["realm faction"] = time() of Auctionator's last price update
   SW.db = AHPremiumDB
 
   AHPremiumCharDB = AHPremiumCharDB or {}
@@ -37,13 +43,13 @@ local function initDB()
   -- The callback gets no details: a full scan and a one-item search look the same.
   if Auctionator and Auctionator.API and Auctionator.API.v1 and Auctionator.API.v1.RegisterForDBUpdate then
     pcall(Auctionator.API.v1.RegisterForDBUpdate, SW.callerID, function()
-      SW.db.lastScan[GetRealmName()] = time()
+      SW.db.lastScan[scanKey()] = time()
     end)
   end
 end
 
 function SW.LastScan()
-  return SW.db and SW.db.lastScan[GetRealmName()]
+  return SW.db and SW.db.lastScan[scanKey()]
 end
 
 -- "14:32 (3h ago)", or with the date when it wasn't today. nil if never recorded.
@@ -56,6 +62,18 @@ function SW.LastScanText()
     or math.floor(mins / 1440) .. "d"
   local when = date("%Y%m%d", t) == date("%Y%m%d") and date("%H:%M", t) or date("%d %b %H:%M", t)
   return when .. " (" .. ago .. " ago)"
+end
+
+-- Whether an AH price of this age (Auctionator's, in days) is stale. Shared by
+-- SW.Evaluate and the bar prices in Smelting.lua, so both follow one rule.
+-- Auctionator returns nil for age when the last sighting was over 21 days ago.
+-- When the hours rule is on and an update is recorded, it replaces the day rule.
+-- With no update recorded yet (first login on this version), the day rule decides.
+function SW.IsStale(age)
+  if age == nil then return true end
+  local last = SW.db.staleHours > 0 and SW.LastScan()
+  if last then return time() - last > SW.db.staleHours * 3600 end
+  return age > SW.db.staleDays
 end
 
 function SW.ItemID(link)
@@ -85,9 +103,10 @@ end
 --   verdict: "ah", "hold", "vendor", "smelt", "ahonly", "nodata"
 --   ahPrice / vendorPrice: per item, copper. ahNet is ahPrice after the AH cut.
 --   pct: ahNet / vendorPrice - 1, or the best bar's for "smelt" (nil when vendorPrice is 0)
---   stale: true when the AH price is older than staleDays, or, when staleHours is
---     on and an update is recorded, when this realm's last Auctionator update is
---     older than staleHours instead (prices over 21 days old are always stale)
+--   stale: from SW.IsStale. True when the AH price is older than staleDays, or, when
+--     staleHours is on and an update is recorded, when this realm and faction's last
+--     Auctionator update is older than staleHours instead (prices over 21 days old
+--     are always stale)
 --   smelt: bar prices for ores the player can smelt; smeltBar: the best, when verdict is "smelt"
 --   rest: { verdict, pct, smeltBar, stale, saleChance } for ore left over when smeltBar.limit caps an alloy
 --   saleChance, sold, failed: from Journalator's sale history, when it was used
@@ -121,15 +140,7 @@ function SW.Evaluate(link, isBound, notInBags)
 
   local result = { vendorPrice = sellPrice, ahPrice = ahPrice }
   if ahPrice then
-    -- Auctionator returns nil for age when the last sighting was over 21 days ago.
-    -- When the hours rule is on and an update is recorded, it replaces the day rule.
-    -- With no update recorded yet (first login on this version), the day rule decides.
-    local last = SW.db.staleHours > 0 and SW.LastScan()
-    if last then
-      result.stale = (age == nil) or (time() - last > SW.db.staleHours * 3600)
-    else
-      result.stale = (age == nil) or (age > SW.db.staleDays)
-    end
+    result.stale = SW.IsStale(age)
     result.ahNet = ahPrice * (1 - SW.AH_CUT)
     if sellPrice == 0 then
       result.verdict = "ahonly"
@@ -188,7 +199,8 @@ local function learnVendorItems()
       _, _, _, _, numAvailable, _, _, extendedCost = GetMerchantItemInfo(i)
     end
     if numAvailable == -1 and not extendedCost then
-      local id = SW.ItemID(GetMerchantItemLink(i))
+      -- The link is nil until the item is cached; the ID isn't, so a first visit counts.
+      local id = GetMerchantItemID and GetMerchantItemID(i) or SW.ItemID(GetMerchantItemLink(i))
       if id and not known[id] then
         known[id] = true
         changed = true

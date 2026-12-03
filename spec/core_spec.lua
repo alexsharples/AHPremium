@@ -113,6 +113,23 @@ describe("SW.Evaluate", function()
       env.prices[ITEM], env.ages[ITEM] = 200, 0
       assert.is_false(SW.Evaluate(LINK).stale)
     end)
+
+    it("still treats prices over 21 days old as stale under the hours rule", function()
+      SW.db.staleHours = 2
+      env.prices[ITEM], env.ages[ITEM] = 200, nil
+      env.scanUpdate()
+      assert.is_true(SW.Evaluate(LINK).stale)
+    end)
+
+    it("keeps the last update per faction, as Auctionator keeps prices", function()
+      SW.db.staleHours = 2
+      env.prices[ITEM], env.ages[ITEM] = 200, 5
+      env.scanUpdate() -- on Alliance
+      assert.is_false(SW.Evaluate(LINK).stale)
+      env.faction = "Horde"
+      assert.is_nil(SW.LastScan())
+      assert.is_true(SW.Evaluate(LINK).stale) -- no Horde update, so the day rule: 5 days is stale
+    end)
   end)
 
   describe("with Journalator sale history", function()
@@ -181,5 +198,84 @@ describe("SW.Evaluate", function()
       assert.equals("ah", r.verdict)
       assert.is_nil(r.smelt)
     end)
+
+    it("judges the bar price by the same hours rule as the ore", function()
+      prices()
+      env.ages[BAR] = 5
+      SW.db.staleHours = 2
+      env.scanUpdate()
+      assert.equals("smelt", SW.Evaluate(ORE_LINK).verdict) -- 5 days old, but scanned just now
+      env.now = env.now + 3 * 3600
+      assert.equals("ah", SW.Evaluate(ORE_LINK).verdict)
+    end)
+
+    describe("alloys", function()
+      local TIN_ORE, TIN_BAR, BRONZE = 2771, 3576, 2841
+
+      -- Bronze: 2 bars net 76, less the Tin's 19, is 57 per Copper Ore. That beats the
+      -- Copper Bar's 28.5.
+      local function bronze()
+        prices()
+        env.items[TIN_BAR] = { name = "Tin Bar", quality = 1, sellPrice = 2, bindType = 0 }
+        env.items[TIN_ORE] = { name = "Tin Ore", quality = 1, sellPrice = 1, bindType = 0 }
+        env.prices[TIN_BAR], env.ages[TIN_BAR] = 20, 0
+        env.prices[BRONZE], env.ages[BRONZE] = 40, 0
+        env.counts[TIN_BAR] = 3
+      end
+
+      it("caps the alloy at the partners when there's more ore than partners", function()
+        bronze()
+        env.counts[ORE] = 20
+        local r = SW.Evaluate(ORE_LINK)
+        assert.equals("smelt", r.verdict)
+        assert.equals("Bronze Bar (with Tin)", r.smeltBar.name)
+        assert.equals(3, r.smeltBar.limit)
+        assert.near(57, r.smeltBar.net, 1e-9)
+        assert.equals("smelt", r.rest.verdict)
+        assert.equals("Copper Bar", r.rest.smeltBar.name)
+      end)
+
+      it("doesn't cap it when the partners cover all the ore", function()
+        bronze()
+        env.counts[ORE] = 2
+        local r = SW.Evaluate(ORE_LINK)
+        assert.equals("Bronze Bar (with Tin)", r.smeltBar.name)
+        assert.is_nil(r.smeltBar.limit)
+        assert.is_nil(r.rest)
+      end)
+
+      it("caps it at the partners when holding none of the ore", function()
+        bronze() -- no Copper Ore in the bags, as when hovering it on the AH
+        local r = SW.Evaluate(ORE_LINK)
+        assert.equals("Bronze Bar (with Tin)", r.smeltBar.name)
+        assert.equals(3, r.smeltBar.limit)
+        assert.equals("Copper Bar", r.rest.smeltBar.name)
+      end)
+
+      it("leaves the alloy out until the partner's vendor price is loaded", function()
+        bronze()
+        env.items[TIN_BAR] = nil
+        local r = SW.Evaluate(ORE_LINK)
+        assert.equals("Copper Bar", r.smeltBar.name)
+        assert.is_true(env.requested[TIN_BAR])
+      end)
+    end)
+  end)
+end)
+
+describe("vendor learning", function()
+  local UNLIMITED, LIMITED, TOKEN = 3001, 3002, 3003
+
+  it("learns unlimited items at a vendor, even before they're cached", function()
+    local SW, env = wow.load(FILES)
+    env.merchant = {
+      { id = UNLIMITED, numAvailable = -1, cached = false },
+      { id = LIMITED, numAvailable = 3, cached = true },
+      { id = TOKEN, numAvailable = -1, extendedCost = true, cached = true },
+    }
+    env.fire("MERCHANT_SHOW")
+    assert.is_true(SW.db.vendorItems[UNLIMITED])
+    assert.is_nil(SW.db.vendorItems[LIMITED])
+    assert.is_nil(SW.db.vendorItems[TOKEN])
   end)
 end)

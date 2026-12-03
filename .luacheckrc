@@ -16,8 +16,8 @@ read_globals = {
   -- Dependencies
   "Auctionator", "Journalator",
   -- WoW API
-  "C_Item", "C_MerchantFrame", "CreateFrame", "GetRealmName",
-  "GetMerchantNumItems", "GetMerchantItemInfo", "GetMerchantItemLink", "IsPlayerSpell",
+  "C_Item", "C_MerchantFrame", "CreateFrame", "GetRealmName", "UnitFactionGroup",
+  "GetMerchantNumItems", "GetMerchantItemInfo", "GetMerchantItemLink", "GetMerchantItemID", "IsPlayerSpell",
   "C_Container", "C_CurrencyInfo", "GetLootSlotInfo", "Enum", "TooltipDataProcessor",
   -- UI frames, mixins and the Settings panel
   "UIParent", "UISpecialFrames", "GameTooltip", "ContainerFrameCombinedBags", "ContainerFrame_Update",

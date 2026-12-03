@@ -2,7 +2,7 @@
 
 Changes to the AH Premium addon, newest first.
 
-## Unreleased
+## 1.4.0 (2026-12-04)
 
 - Looting and other bag changes no longer make AH Premium recheck bags that aren't open. No visible change, just less work.
 - Fixed the ignored items window not updating when you used `/ahp ignore` or `/ahp unignore` while it was open.

@@ -57,7 +57,7 @@ How to work in this repo. Read AGENTS.md first: it covers the addon's rules (lig
 
 ## Verifying
 
-- There is no Lua compiler or test harness on this machine. Say so: code that was only read is unverified, including its syntax.
+- Lua 5.1, luacheck and busted are installed in WSL. Run `wsl luac5.1 -p *.lua`, `wsl luacheck .` and `wsl busted` from the repo root before calling a change done, and report what they showed. They cover syntax and the logic files, not UI or in-game behaviour, so anything not run in game is still unverified there.
 - Item and spell IDs written from memory must be flagged as such until checked in game.
 - A new file or a TOC change needs a full client restart, not `/reload`. Mention it whenever it applies.
 

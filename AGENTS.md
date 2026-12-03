@@ -40,7 +40,15 @@ Options.lua     Settings panel and /ahp slash commands
 
 ## Verifying changes
 
-There is no test harness, and no Lua compiler is required. Check in game:
+Before going in game, lint and run the unit tests. Both use Lua 5.1, the version WoW runs, with luacheck and busted installed through LuaRocks (on Windows, inside WSL). Run them from the repo root:
+
+```
+luac5.1 -p *.lua   # parses as Lua 5.1; luacheck alone lets goto and // through
+luacheck .         # globals and unused code for every file, specs included
+busted             # specs in spec/, logic only: Core.lua, Smelting.lua, SaleHistory.lua
+```
+
+Add a global to `.luacheckrc` only when the addon really uses it. The specs load files through stubs in `spec/helpers/wow.lua`, so they don't cover UI, events or how the real API behaves. A pass doesn't replace the in-game checks. Then check in game:
 
 1. `/reload` (full restart if the TOC or file list changed) and confirm no Lua errors (`/console scriptErrors 1`).
 2. Hover a tradeable item in the loot window and in a bag. Both should show a verdict.

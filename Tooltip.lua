@@ -1,6 +1,7 @@
 local _, SW = ...
 
--- Lines for a copy that's already bound.
+-- Lines for a copy that's already bound. Walked with pairs, not ipairs: a string
+-- the client doesn't define leaves a gap, and ipairs would stop there.
 local boundTexts = { ITEM_SOULBOUND, ITEM_BNETACCOUNTBOUND, ITEM_ACCOUNTBOUND }
 -- Lines for how an item will bind. A recipe's tooltip shows these for the item it crafts.
 local bindsTexts = { ITEM_BIND_ON_PICKUP, ITEM_BIND_TO_ACCOUNT, ITEM_BIND_TO_BNETACCOUNT }
@@ -9,11 +10,11 @@ local function tooltipSaysBound(data, isRecipe)
   for _, line in ipairs(data.lines or {}) do
     local text = line.leftText
     if text then
-      for _, bound in ipairs(boundTexts) do
+      for _, bound in pairs(boundTexts) do
         if text == bound then return true end
       end
       if not isRecipe then
-        for _, binds in ipairs(bindsTexts) do
+        for _, binds in pairs(bindsTexts) do
           if text == binds then return true end
         end
       end

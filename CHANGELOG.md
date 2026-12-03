@@ -2,6 +2,10 @@
 
 Changes to the AH Premium addon, newest first.
 
+## Unreleased
+
+- The check for bound items in tooltips now reads every "Soulbound", "Binds when picked up" and account-bound line, even if the game client doesn't define one of them. Before, one missing could stop the check early and let a bound item get advice.
+
 ## 1.3.2 (2026-12-04)
 
 - Fixed recipe tooltips (patterns, plans and the like) sometimes giving advice based on the price of the item they craft instead of the recipe itself.

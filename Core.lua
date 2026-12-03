@@ -18,6 +18,12 @@ SW.defaults = {
   minSaleRatePct = 50, -- below this chance of selling, an AH item becomes hold or vendor
 }
 
+-- On Forever, Auctionator keeps separate prices per faction, so a scan on one
+-- faction says nothing about how fresh the other's prices are.
+local function scanKey()
+  return GetRealmName() .. " " .. (UnitFactionGroup("player") or "")
+end
+
 local function initDB()
   AHPremiumDB = AHPremiumDB or {}
   for k, v in pairs(SW.defaults) do
@@ -26,7 +32,7 @@ local function initDB()
     end
   end
   AHPremiumDB.vendorItems = AHPremiumDB.vendorItems or {} -- [itemID] = true, learned at vendors
-  AHPremiumDB.lastScan = AHPremiumDB.lastScan or {} -- [realm] = time() of Auctionator's last price update
+  AHPremiumDB.lastScan = AHPremiumDB.lastScan or {} -- ["realm faction"] = time() of Auctionator's last price update
   SW.db = AHPremiumDB
 
   AHPremiumCharDB = AHPremiumCharDB or {}
@@ -37,13 +43,13 @@ local function initDB()
   -- The callback gets no details: a full scan and a one-item search look the same.
   if Auctionator and Auctionator.API and Auctionator.API.v1 and Auctionator.API.v1.RegisterForDBUpdate then
     pcall(Auctionator.API.v1.RegisterForDBUpdate, SW.callerID, function()
-      SW.db.lastScan[GetRealmName()] = time()
+      SW.db.lastScan[scanKey()] = time()
     end)
   end
 end
 
 function SW.LastScan()
-  return SW.db and SW.db.lastScan[GetRealmName()]
+  return SW.db and SW.db.lastScan[scanKey()]
 end
 
 -- "14:32 (3h ago)", or with the date when it wasn't today. nil if never recorded.

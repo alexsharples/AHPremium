@@ -64,6 +64,18 @@ function SW.LastScanText()
   return when .. " (" .. ago .. " ago)"
 end
 
+-- Whether an AH price of this age (Auctionator's, in days) is stale. Shared by
+-- SW.Evaluate and the bar prices in Smelting.lua, so both follow one rule.
+-- Auctionator returns nil for age when the last sighting was over 21 days ago.
+-- When the hours rule is on and an update is recorded, it replaces the day rule.
+-- With no update recorded yet (first login on this version), the day rule decides.
+function SW.IsStale(age)
+  if age == nil then return true end
+  local last = SW.db.staleHours > 0 and SW.LastScan()
+  if last then return time() - last > SW.db.staleHours * 3600 end
+  return age > SW.db.staleDays
+end
+
 function SW.ItemID(link)
   local id = link and link:match("item:(%d+)")
   return id and tonumber(id)
@@ -91,9 +103,10 @@ end
 --   verdict: "ah", "hold", "vendor", "smelt", "ahonly", "nodata"
 --   ahPrice / vendorPrice: per item, copper. ahNet is ahPrice after the AH cut.
 --   pct: ahNet / vendorPrice - 1, or the best bar's for "smelt" (nil when vendorPrice is 0)
---   stale: true when the AH price is older than staleDays, or, when staleHours is
---     on and an update is recorded, when this realm's last Auctionator update is
---     older than staleHours instead (prices over 21 days old are always stale)
+--   stale: from SW.IsStale. True when the AH price is older than staleDays, or, when
+--     staleHours is on and an update is recorded, when this realm and faction's last
+--     Auctionator update is older than staleHours instead (prices over 21 days old
+--     are always stale)
 --   smelt: bar prices for ores the player can smelt; smeltBar: the best, when verdict is "smelt"
 --   rest: { verdict, pct, smeltBar, stale, saleChance } for ore left over when smeltBar.limit caps an alloy
 --   saleChance, sold, failed: from Journalator's sale history, when it was used
@@ -127,15 +140,7 @@ function SW.Evaluate(link, isBound, notInBags)
 
   local result = { vendorPrice = sellPrice, ahPrice = ahPrice }
   if ahPrice then
-    -- Auctionator returns nil for age when the last sighting was over 21 days ago.
-    -- When the hours rule is on and an update is recorded, it replaces the day rule.
-    -- With no update recorded yet (first login on this version), the day rule decides.
-    local last = SW.db.staleHours > 0 and SW.LastScan()
-    if last then
-      result.stale = (age == nil) or (time() - last > SW.db.staleHours * 3600)
-    else
-      result.stale = (age == nil) or (age > SW.db.staleDays)
-    end
+    result.stale = SW.IsStale(age)
     result.ahNet = ahPrice * (1 - SW.AH_CUT)
     if sellPrice == 0 then
       result.verdict = "ahonly"

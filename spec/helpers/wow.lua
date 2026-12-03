@@ -19,17 +19,33 @@ end
 --   counts[id]            bag counts
 --   history[name] = { sold, failed, maxSold }  Journalator (only with opts.journalator)
 --   now                   what time() returns
+--   faction               what UnitFactionGroup("player") returns
+--   requested[id]         set when the addon asks the client to load an item
+--   merchant[i] = { id, numAvailable, extendedCost, cached }  the open vendor's list
 --   scanUpdate()          fires Auctionator's DB update callback
+--   fire(event, ...)      fires an event on every frame registered for it
 function wow.load(files, opts)
   opts = opts or {}
-  local env = { items = {}, prices = {}, ages = {}, counts = {}, history = {}, now = 1700000000 }
+  local env = { items = {}, prices = {}, ages = {}, counts = {}, history = {}, requested = {}, merchant = {},
+    now = 1700000000, faction = "Alliance" }
   local scanCallback
 
   _G.AHPremiumDB, _G.AHPremiumCharDB, _G.AHPremium = nil, nil, nil
   _G.time = function() return env.now end
   _G.date = os.date
   _G.GetRealmName = function() return "TestRealm" end
-  _G.UnitFactionGroup = function() return "Alliance" end
+  _G.UnitFactionGroup = function() return env.faction end
+
+  _G.GetMerchantNumItems = function() return #env.merchant end
+  _G.C_MerchantFrame = { GetItemInfo = function(i)
+    local m = env.merchant[i]
+    return m and { numAvailable = m.numAvailable, hasExtendedCost = m.extendedCost or false }
+  end }
+  _G.GetMerchantItemID = function(i) return env.merchant[i] and env.merchant[i].id end
+  _G.GetMerchantItemLink = function(i)
+    local m = env.merchant[i]
+    return m and m.cached and wow.link(m.id) or nil
+  end
   _G.IsPlayerSpell = opts.knowsSpells == false and function() return false end or nil
 
   _G.C_Item = {
@@ -39,6 +55,7 @@ function wow.load(files, opts)
       return i.name, nil, i.quality, nil, nil, nil, nil, nil, nil, nil, i.sellPrice, nil, nil, i.bindType
     end,
     GetItemCount = function(id) return env.counts[id] or 0 end,
+    RequestLoadItemDataByID = function(id) env.requested[id] = true end,
   }
 
   _G.Auctionator = { API = { v1 = {
@@ -70,9 +87,12 @@ function wow.load(files, opts)
   for _, file in ipairs(files) do
     assert(loadfile(file))("AHPremium", SW)
   end
-  for _, f in ipairs(frames) do
-    if f.events.ADDON_LOADED and f.onEvent then f.onEvent(f, "ADDON_LOADED", "AHPremium") end
+  env.fire = function(event, ...)
+    for _, f in ipairs(frames) do
+      if f.events[event] and f.onEvent then f.onEvent(f, event, ...) end
+    end
   end
+  env.fire("ADDON_LOADED", "AHPremium")
   return SW, env
 end
 

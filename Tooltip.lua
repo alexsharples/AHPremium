@@ -76,7 +76,11 @@ local function addLines(tooltip, data)
     -- Loot isn't in the bags yet, so tell Evaluate how much is coming.
     notInBags = select(3, GetLootSlotInfo(info.getterArgs[1]))
   end
-  link = link or data.hyperlink or (data.id and select(2, C_Item.GetItemInfo(data.id)))
+  link = link or data.hyperlink
+  -- A recipe tooltip's hyperlink can be the crafted item; data.id is the recipe.
+  if data.id and SW.ItemID(link) ~= data.id then
+    link = select(2, C_Item.GetItemInfo(data.id))
+  end
   if not link then return end
 
   local r = SW.Evaluate(link, bound or tooltipSaysBound(data), notInBags)

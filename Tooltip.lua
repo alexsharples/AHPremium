@@ -1,16 +1,21 @@
 local _, SW = ...
 
-local boundTexts = {
-  ITEM_SOULBOUND, ITEM_BIND_ON_PICKUP, ITEM_BNETACCOUNTBOUND,
-  ITEM_ACCOUNTBOUND, ITEM_BIND_TO_ACCOUNT, ITEM_BIND_TO_BNETACCOUNT,
-}
+-- Lines for a copy that's already bound.
+local boundTexts = { ITEM_SOULBOUND, ITEM_BNETACCOUNTBOUND, ITEM_ACCOUNTBOUND }
+-- Lines for how an item will bind. A recipe's tooltip shows these for the item it crafts.
+local bindsTexts = { ITEM_BIND_ON_PICKUP, ITEM_BIND_TO_ACCOUNT, ITEM_BIND_TO_BNETACCOUNT }
 
-local function tooltipSaysBound(data)
+local function tooltipSaysBound(data, isRecipe)
   for _, line in ipairs(data.lines or {}) do
     local text = line.leftText
     if text then
       for _, bound in ipairs(boundTexts) do
         if text == bound then return true end
+      end
+      if not isRecipe then
+        for _, binds in ipairs(bindsTexts) do
+          if text == binds then return true end
+        end
       end
     end
   end
@@ -76,10 +81,15 @@ local function addLines(tooltip, data)
     -- Loot isn't in the bags yet, so tell Evaluate how much is coming.
     notInBags = select(3, GetLootSlotInfo(info.getterArgs[1]))
   end
-  link = link or data.hyperlink or (data.id and select(2, C_Item.GetItemInfo(data.id)))
+  link = link or data.hyperlink
+  -- A recipe tooltip's hyperlink can be the crafted item; data.id is the recipe.
+  if data.id and SW.ItemID(link) ~= data.id then
+    link = select(2, C_Item.GetItemInfo(data.id))
+  end
   if not link then return end
 
-  local r = SW.Evaluate(link, bound or tooltipSaysBound(data), notInBags)
+  local isRecipe = select(6, C_Item.GetItemInfoInstant(link)) == Enum.ItemClass.Recipe
+  local r = SW.Evaluate(link, bound or tooltipSaysBound(data, isRecipe), notInBags)
   if not r then return end
 
   tooltip:AddLine(verdictLine("AH Premium: ", r))

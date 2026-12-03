@@ -2,6 +2,10 @@
 
 Changes to the AH Premium addon, newest first.
 
+## Unreleased
+
+- Fixed the ignored items window not updating when you used `/ahp ignore` or `/ahp unignore` while it was open.
+
 ## 1.3.2 (2026-12-04)
 
 - Fixed recipe tooltips (patterns, plans and the like) sometimes giving advice based on the price of the item they craft instead of the recipe itself.

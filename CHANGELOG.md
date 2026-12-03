@@ -2,6 +2,10 @@
 
 Changes to the AH Premium addon, newest first.
 
+## Unreleased
+
+- Fixed Bronze or Steel advice sometimes looking better than it was, right after login, before the game had loaded the other half's vendor price. The alloy is now left out until that price is known, usually by the next hover.
+
 ## 1.3.2 (2026-12-04)
 
 - Fixed recipe tooltips (patterns, plans and the like) sometimes giving advice based on the price of the item they craft instead of the recipe itself.

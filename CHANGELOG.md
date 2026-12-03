@@ -9,6 +9,7 @@ Changes to the AH Premium addon, newest first.
 - The check for bound items in tooltips now reads every "Soulbound", "Binds when picked up" and account-bound line, even if the game client doesn't define one of them. Before, one missing could stop the check early and let a bound item get advice.
 - Fixed Bronze or Steel advice sometimes looking better than it was, right after login, before the game had loaded the other half's vendor price. The alloy is now left out until that price is known, usually by the next hover.
 - Fixed "Stale after (hours)" counting an Auctionator scan on one faction as fresh prices for the other. Each faction on a realm now keeps its own last update time, as Auctionator keeps its own prices. Until you next scan or search at the AH on each faction, the day limit applies.
+- Fixed bag coins in Bagnon not updating when you change a setting, ignore an item or close the auction house. They used to wait until Bagnon redrew the slot.
 ## 1.3.2 (2026-12-04)
 
 - Fixed recipe tooltips (patterns, plans and the like) sometimes giving advice based on the price of the item they craft instead of the recipe itself.

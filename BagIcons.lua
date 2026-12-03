@@ -81,7 +81,12 @@ end
 
 --[[ Bagnon ]]--
 
+-- Buttons the hook has seen, so RefreshBags can reach them. Bagnon nests them
+-- under per-bag frames and reuses them, so the set stays small.
+local bagnonButtons = {}
+
 local function updateBagnonButton(button)
+  bagnonButtons[button] = true
   local info = button.info
   setIcon(button, info and info.hyperlink, info and info.isBound)
 end
@@ -95,16 +100,8 @@ end
 
 function SW.RefreshBags()
   forEachContainer(updateIfOpen)
-  if _G.Bagnon and _G.Bagnon.Item then
-    for _, name in ipairs({ "BagnonFrameinventory", "BagnonFramebank" }) do
-      local frame = _G[name]
-      if frame then
-        for _, child in ipairs({ frame:GetChildren() }) do
-          -- Bagnon nests buttons; refresh happens on its own Update, this is best effort.
-          if child.info then updateBagnonButton(child) end
-        end
-      end
-    end
+  for button in pairs(bagnonButtons) do
+    if button:IsVisible() then updateBagnonButton(button) end
   end
 end
 

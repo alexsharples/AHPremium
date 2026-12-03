@@ -78,8 +78,10 @@ local function partnerValue(id)
 end
 
 -- Per-ore value after the AH cut for each bar the player can actually make. An alloy
--- short of partners for every ore carries `limit`, the ore it can take. notInBags is
--- ore the player is about to have but isn't in the bags yet, such as a loot slot.
+-- short of partners for every ore carries `limit`, the ore it can take. With none of
+-- the ore in hand (hovering it on the AH or a vendor), the partners are the limit too.
+-- notInBags is ore the player is about to have but isn't in the bags yet, such as a
+-- loot slot.
 -- Called from SW.Evaluate; returns nil for anything that isn't a smeltable ore.
 function SW.SmeltPrices(itemID, notInBags)
   local r = itemID and oreRecipes[itemID]
@@ -106,7 +108,7 @@ function SW.SmeltPrices(itemID, notInBags)
       if partnerNet then
         add(a.name .. " (with " .. partner[2] .. ")", (a.yield * alloyNet - partnerNet) / ores,
           a.name .. " after cut, less the " .. partner[2],
-          partners < oreCount and partners or nil)
+          (oreCount == 0 or partners < oreCount) and partners or nil)
       end
     end
   end

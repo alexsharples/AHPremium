@@ -2,6 +2,10 @@
 
 Changes to the AH Premium addon, newest first.
 
+## Unreleased
+
+- Looting and other bag changes no longer make AH Premium recheck bags that aren't open. No visible change, just less work.
+
 ## 1.3.2 (2026-12-04)
 
 - Fixed recipe tooltips (patterns, plans and the like) sometimes giving advice based on the price of the item they craft instead of the recipe itself.

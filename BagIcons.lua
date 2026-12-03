@@ -88,8 +88,13 @@ end
 
 --[[ Wiring ]]--
 
+-- Closed bags are skipped: the Update hooks redo their icons when they open.
+local function updateIfOpen(frame)
+  if frame and frame:IsVisible() then updateContainer(frame) end
+end
+
 function SW.RefreshBags()
-  forEachContainer(updateContainer)
+  forEachContainer(updateIfOpen)
   if _G.Bagnon and _G.Bagnon.Item then
     for _, name in ipairs({ "BagnonFrameinventory", "BagnonFramebank" }) do
       local frame = _G[name]

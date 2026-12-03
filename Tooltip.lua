@@ -83,7 +83,10 @@ local function addLines(tooltip, data)
   end
   if not link then return end
 
-  local r = SW.Evaluate(link, bound or tooltipSaysBound(data), notInBags)
+  -- A recipe's lines include the crafted item's "Binds when picked up", so don't read
+  -- them. The bag slot and the recipe's own bind type still catch bound recipes.
+  local isRecipe = select(6, C_Item.GetItemInfoInstant(link)) == Enum.ItemClass.Recipe
+  local r = SW.Evaluate(link, bound or (not isRecipe and tooltipSaysBound(data)), notInBags)
   if not r then return end
 
   tooltip:AddLine(verdictLine("AH Premium: ", r))

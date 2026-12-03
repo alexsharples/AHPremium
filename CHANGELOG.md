@@ -5,6 +5,7 @@ Changes to the AH Premium addon, newest first.
 ## Unreleased
 
 - Fixed recipe tooltips (patterns, plans and the like) sometimes giving advice based on the price of the item they craft instead of the recipe itself.
+- Fixed tradeable recipes getting no advice on their tooltip when the item they craft binds when picked up.
 
 ## 1.3.1 (2026-12-03)
 

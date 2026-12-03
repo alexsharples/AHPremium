@@ -11,6 +11,7 @@ Changes to the AH Premium addon, newest first.
 - Fixed "Stale after (hours)" counting an Auctionator scan on one faction as fresh prices for the other. Each faction on a realm now keeps its own last update time, as Auctionator keeps its own prices. Until you next scan or search at the AH on each faction, the day limit applies.
 - Fixed bag coins in Bagnon not updating when you change a setting, ignore an item or close the auction house. They used to wait until Bagnon redrew the slot.
 - Item prices and smelted bar prices now share one staleness check. No visible change.
+- Fixed "Ignore vendor-bought items" sometimes missing items the first time you opened a vendor, before the game had loaded them. They're now learned on that first visit.
 
 ## 1.3.2 (2026-12-04)
 

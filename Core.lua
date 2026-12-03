@@ -199,7 +199,8 @@ local function learnVendorItems()
       _, _, _, _, numAvailable, _, _, extendedCost = GetMerchantItemInfo(i)
     end
     if numAvailable == -1 and not extendedCost then
-      local id = SW.ItemID(GetMerchantItemLink(i))
+      -- The link is nil until the item is cached; the ID isn't, so a first visit counts.
+      local id = GetMerchantItemID and GetMerchantItemID(i) or SW.ItemID(GetMerchantItemLink(i))
       if id and not known[id] then
         known[id] = true
         changed = true

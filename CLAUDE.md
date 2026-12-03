@@ -42,6 +42,7 @@ How to work in this repo. Read AGENTS.md first: it covers the addon's rules (lig
   - marks which findings block the merge
 - A finding blocks the merge if it's a correctness bug the PR adds or makes worse, or the PR breaks a rule in AGENTS.md or CLAUDE.md. Nits never block.
 - A PR that changes the addon's code or assets without a `CHANGELOG.md` entry is blocked, unless the code changes are comment-only. The version-bump PR is the exception: moving Unreleased under the new version counts as its entry.
+- A PR that adds a function or changes behaviour in the logic files without a spec covering it is blocked, as is a UI change with no line in the PR's in-game checklist. AGENTS.md sets out what counts as covered.
 - **Labels** gate merges. The `merge-labels` check (`.github/workflows/merge-labels.yml`) fails while either label is on the PR, and the `main` ruleset requires it to pass. Nobody can bypass the ruleset, admins included. If it ever has to be skipped, the user switches it off in the repo settings:
   - `blocked`: the PR has an open blocking finding. The reviewing agent adds it when its comment lists a blocking finding (`gh pr edit <n> --add-label blocked`), and removes it only once no blocking finding is left open, each one either fixed (confirmed by a follow-up review) or accepted by the user.
   - `do-not-merge`: the PR may be reviewed and clean, but isn't ready yet, for example while it waits for an in-game test or another PR. Added when the user asks for it, and removed only when the user says the PR is ready.
@@ -57,7 +58,7 @@ How to work in this repo. Read AGENTS.md first: it covers the addon's rules (lig
 
 ## Verifying
 
-- There is no Lua compiler or test harness on this machine. Say so: code that was only read is unverified, including its syntax.
+- Lua 5.1, luacheck and busted are installed in WSL. Run `wsl luac5.1 -p *.lua`, `wsl luacheck .` and `wsl busted` from the repo root before calling a change done, and report what they showed. They cover syntax and the logic files, not UI or in-game behaviour, so anything not run in game is still unverified there.
 - Item and spell IDs written from memory must be flagged as such until checked in game.
 - A new file or a TOC change needs a full client restart, not `/reload`. Mention it whenever it applies.
 

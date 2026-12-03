@@ -2,6 +2,10 @@
 
 Changes to the AH Premium addon, newest first.
 
+## Unreleased
+
+- AH Premium now also loads on the Retail client. Warbound items, which can't be listed on the AH, are skipped there.
+
 ## 1.3.2 (2026-12-04)
 
 - Fixed recipe tooltips (patterns, plans and the like) sometimes giving advice based on the price of the item they craft instead of the recipe itself.

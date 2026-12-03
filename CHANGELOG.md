@@ -7,6 +7,7 @@ Changes to the AH Premium addon, newest first.
 - Looting and other bag changes no longer make AH Premium recheck bags that aren't open. No visible change, just less work.
 - Fixed the ignored items window not updating when you used `/ahp ignore` or `/ahp unignore` while it was open.
 - The check for bound items in tooltips now reads every "Soulbound", "Binds when picked up" and account-bound line, even if the game client doesn't define one of them. Before, one missing could stop the check early and let a bound item get advice.
+- Fixed Bronze or Steel advice sometimes looking better than it was, right after login, before the game had loaded the other half's vendor price. The alloy is now left out until that price is known, usually by the next hover.
 
 ## 1.3.2 (2026-12-04)
 

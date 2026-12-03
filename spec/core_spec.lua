@@ -69,6 +69,16 @@ describe("SW.Evaluate", function()
     assert.is_nil(SW.Evaluate(LINK))
   end)
 
+  it("skips Warbound items, but not Warbound until equipped", function()
+    env.prices[ITEM], env.ages[ITEM] = 200, 0
+    env.items[ITEM].bindType = 7
+    assert.is_nil(SW.Evaluate(LINK))
+    env.items[ITEM].bindType = 8
+    assert.is_nil(SW.Evaluate(LINK))
+    env.items[ITEM].bindType = 9 -- can be listed until it's equipped
+    assert.equals("ah", SW.Evaluate(LINK).verdict)
+  end)
+
   it("skips junk unless includeJunk is on", function()
     env.items[ITEM].quality = 0
     env.prices[ITEM], env.ages[ITEM] = 200, 0

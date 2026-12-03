@@ -101,6 +101,7 @@ SlashCmdList.AHPREMIUM = function(msg)
       print("AH Premium: no longer ignoring " .. name .. ".")
     end
     SW.RefreshBags()
+    SW.RefreshIgnoreList()
     return
   end
 

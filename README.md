@@ -10,7 +10,7 @@ A World of Warcraft: Forever addon that works with Auctionator. It compares an i
 - Soulbound and bind-on-pickup items are ignored.
 - Prices older than the stale limit are dimmed and get no bag icon.
 
-Settings: `/ahp` or Esc > Options > AddOns > AH Premium. Turn on "Show price breakdown" to see the AH, vendor and smelted prices under the tooltip line. `/ahp list` shows the items you've ignored. `/ahp scan` shows when Auctionator last updated prices on your realm.
+Settings: `/ahp` or Esc > Options > AddOns > AH Premium. Turn on "Show price breakdown" to see the AH, vendor and smelted prices under the tooltip line. `/ahp ignore [item link]` hides advice for an item on the current character, and `/ahp unignore [item link]` brings it back (shift-click the item to insert its link). `/ahp list` shows the items you've ignored. `/ahp scan` shows when Auctionator last updated prices on your realm.
 
 ## Requirements
 

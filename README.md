@@ -1,16 +1,48 @@
 # AH Premium
 
-A World of Warcraft: Forever addon that works with Auctionator. It compares an item's last-scanned AH price (after the 5% AH cut) with its vendor price and tells you which is the better sale.
+A World of Warcraft: Forever addon that tells you whether an item is worth more on the auction house or at a vendor, so you don't have to work it out.
 
-- Tooltip line: "sell on AH (+X% over vendor)", "vendor it (AH +X%)", "smelt to …, sell on AH", "no vendor price, AH only", or "no AH data". When there's only enough of the other half for some of your ore, it reads "smelt N to …" with a second "the rest, …" line for the leftover ore.
-- A gold coin on the top right of bag slots worth selling on the AH, and a grey coin on ones better vendored. Works with Bagnon and the default bags.
-- Ore gets smelting advice when its bars sell for more, for recipes your character knows. Bronze and Steel are suggested when you carry the other half, and the advice is split if you have more ore than partners.
-- Items a vendor always has in stock, such as food, water and arrows, are skipped once you've seen them at a vendor.
-- With [Journalator](https://www.curseforge.com/wow/addons/journalator) installed, AH Premium checks how often you've sold an item before telling you to list it. If it rarely sells, the advice changes to "hold, list later" or "vendor it", with your sale rate shown. Needs at least 3 past listings, and can be turned off with "Use Journalator sale history".
-- Soulbound and bind-on-pickup items are ignored.
-- Prices older than the stale limit are dimmed and get no bag icon.
+## What it does
 
-Settings: `/ahp` or Esc > Options > AddOns > AH Premium. Turn on "Show price breakdown" to see the AH, vendor and smelted prices under the tooltip line. `/ahp ignore [item link]` hides advice for an item on the current character, and `/ahp unignore [item link]` brings it back (shift-click the item to insert its link). `/ahp list` shows the items you've ignored. `/ahp scan` shows when Auctionator last updated prices on your realm.
+Hover over any item and AH Premium tells you whether to sell it on the AH or vendor it, and by how much one beats the other. It allows for the auction house's cut, so the numbers are what you'd actually take home.
+
+- **Coins on your bags.** A gold coin marks items worth putting on the AH, and a grey coin marks ones you should vendor. You can sort through a full bag at a glance.
+- **Smelting tips for miners.** If bars sell for more than the ore, it says so. It can suggest Bronze or Steel when you're carrying the other ingredient, and tells you how many to make.
+- **Leaves out what doesn't matter.** Soulbound items, vendor basics like food and water, and anything you've chosen to hide get no advice.
+- **Flags old prices.** Advice based on old prices is dimmed, so you know to check the AH again first.
+- **Knows what actually sells.** With [Journalator](https://www.curseforge.com/wow/addons/journalator) installed, it checks how often you've sold an item before. If it rarely sells, you're told to hold it or vendor it instead of listing it.
+
+AH Premium uses the prices [Auctionator](https://www.curseforge.com/wow/addons/auctionator) already saves, so you need Auctionator installed and at least one AH scan or search.
+
+## How it works
+
+**Prices.** AH Premium doesn't scan the auction house. It reads each item's last-seen price and its age from Auctionator's public API, and the vendor price from the game's item info. Prices are per item, and the price breakdown adds a line for the whole stack.
+
+**The verdict.** The AH price, less the 5% AH cut, is compared with the vendor price. If it beats the vendor by at least the "AH premium over vendor" setting (10% by default), the tooltip reads "sell on AH (+X% over vendor)". Otherwise it reads "vendor it (AH +X%)". Items with no vendor price show "no vendor price, AH only", and items Auctionator hasn't seen show "no AH data".
+
+**Stale prices.** Auctionator only records the day it last saw an item. By default, a price older than "Stale after (days)" (1 day) is stale. AH Premium also notes the clock time of each Auctionator update, per realm and faction, since Auctionator keeps separate prices for each faction on Forever. With "Stale after (hours)" above 0, that time decides instead. Any Auctionator search counts as an update. Prices over 21 days old are always stale. A stale verdict is dimmed and tagged "(stale)", and gets no bag coin.
+
+**Smelting.** Classic ores get advice only for smelting recipes your character knows. If the bar's AH price, after the cut, beats the ore's AH price after the cut and clears the vendor threshold, the advice is "smelt to …, sell on AH". For Bronze and Steel, the other half's best price (AH or vendor, as a bar or as ore) is taken off the alloy's value, because smelting uses it up. Alloy advice is capped at the partners you carry. With more ore than partners, it reads "smelt N to …", with a second "the rest, …" line for the leftover ore. Bar prices must be fresh to count.
+
+**Sale history.** With Journalator's Statistics module loaded, AH Premium looks up how many times you've listed the item on this realm and how many sold. It needs at least 3 past listings. If today's AH price is above the most you've sold it for, the sale rate is scaled down to match. Below "Minimum sale rate" (50% by default), the advice becomes "hold, list later" if the expected return (sale rate × AH price after cut) still beats the vendor, and "vendor it" if it doesn't. Turn this off with "Use Journalator sale history".
+
+**What's skipped.**
+- Soulbound, bind-on-pickup and quest items
+- Grey items, unless "Include junk" is on
+- Items you've ignored, which are kept per character
+- Items a vendor sells in unlimited stock, such as food, water and arrows. They're learned, account-wide, each time you open a vendor. Limited-stock items and those bought with tokens or honour still get advice.
+
+**Bag coins.** These work with the default bags (separate or combined) and with Bagnon. They're refreshed when your bags change, when you close the AH, and when you change a setting or ignore an item. Bags that aren't open are skipped, and their coins are redrawn when they open.
+
+**Saved data.** Settings, learned vendor items and the last update times are saved account-wide in `AHPremiumDB`. Your ignore list is saved per character in `AHPremiumCharDB`.
+
+## Settings
+
+Type `/ahp`, or open Esc > Options > AddOns > AH Premium. Turn on "Show price breakdown" to see the AH, vendor and smelted prices under the tooltip line.
+
+- `/ahp ignore [item link]` hides advice for an item on the current character, and `/ahp unignore [item link]` brings it back. Shift-click the item to insert its link.
+- `/ahp list` shows the items you've ignored.
+- `/ahp scan` shows when Auctionator last updated prices for your realm and faction.
 
 ## Requirements
 

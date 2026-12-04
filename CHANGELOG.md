@@ -2,6 +2,11 @@
 
 Changes to the AH Premium addon, newest first.
 
+## Unreleased
+
+- The two stale settings are now one, "Prices stale after (hours)", from 1 to 48 hours. Prices count as fresh for that long after your last Auctionator search on your realm and faction. The days setting is gone. If you had the hours setting on, your value is kept. If not, it's now 24, about the same as the old 1-day default. Until you've searched the AH on a faction, each item's own age is used instead, in whole days.
+- Shorter tooltip lines. The "AH Premium:" label in front of the advice is gone, and the advice starts with a capital, for example "Sell on AH (+42% over vendor)". The colours are the same as before.
+
 ## 1.4.0 (2026-12-04)
 
 - Looting and other bag changes no longer make AH Premium recheck bags that aren't open. No visible change, just less work.

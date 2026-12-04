@@ -28,21 +28,18 @@ local function register()
   addSlider("thresholdPct", "AH premium over vendor",
     "How much more (after the 5% AH cut) the AH price must be than the vendor price before AH Premium says to sell on the AH.",
     0, 500, 5, "%d%%")
-  addSlider("staleDays", "Stale after (days)",
-    "AH prices last seen longer ago than this are marked stale and get no bag icon. Auctionator counts whole calendar days, so 0 means only prices seen today count as fresh. Ignored while \"Stale after (hours)\" is on.",
-    0, 21, 1, "%d")
-  addSlider("staleHours", "Stale after (hours)",
-    "Mark prices stale when Auctionator last updated them on this realm longer ago than this, instead of using the day limit. 0 turns it off. Any Auctionator search counts as an update, not only a full scan.",
-    0, 48, 1, "%d")
+  addSlider("staleHours", "Prices stale after (hours)",
+    "Prices go stale this many hours after your last AH search. Stale prices are dimmed and get no bag icon.",
+    1, 48, 1, "%d")
   addCheckbox("showTooltip", "Show tooltip line", "Add the AH Premium verdict to item tooltips.")
   addCheckbox("showPriceBreakdown", "Show price breakdown",
     "Show the AH, vendor, stack and smelted prices under the tooltip line.")
   addCheckbox("showBagIcon", "Show bag icon", "Mark items worth selling on the AH in your bags.")
   addCheckbox("showVendorIcon", "Show vendor icon", "Mark items that are better vendored than sold on the AH with a grey coin.")
   addCheckbox("ignoreVendorItems", "Ignore vendor-bought items",
-    "Skip items you have seen sold in unlimited supply by a vendor, such as food, water and arrows. AH Premium learns them as you open vendor windows.")
+    "Skip items vendors sell in unlimited supply, like food and water. They're learned as you visit vendors.")
   addCheckbox("useSaleHistory", "Use Journalator sale history",
-    "If Journalator is installed, use how often you've sold an item to choose between selling, holding it to list later, or vendoring. Needs at least 3 past listings.")
+    "Use how often you've sold an item to decide whether to list, hold or vendor it. Needs Journalator and 3 past listings.")
   addSlider("minSaleRatePct", "Minimum sale rate",
     "Below this chance of selling, AH Premium says to hold or vendor an item instead of listing it.",
     0, 100, 5, "%d%%")

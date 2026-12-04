@@ -89,7 +89,7 @@ describe("SW.Evaluate", function()
   end)
 
   describe("staleness", function()
-    it("uses the day rule by default", function()
+    it("uses the item's age until a scan is recorded: 24 hours means today or yesterday", function()
       env.prices[ITEM], env.ages[ITEM] = 200, 2
       assert.is_true(SW.Evaluate(LINK).stale)
       env.ages[ITEM] = nil -- over 21 days
@@ -108,10 +108,17 @@ describe("SW.Evaluate", function()
       assert.is_true(SW.Evaluate(LINK).stale)
     end)
 
-    it("falls back to the day rule when no scan is recorded", function()
+    it("turns the hours into whole days for the item's age when no scan is recorded", function()
       SW.db.staleHours = 2
       env.prices[ITEM], env.ages[ITEM] = 200, 0
       assert.is_false(SW.Evaluate(LINK).stale)
+      env.ages[ITEM] = 1
+      assert.is_true(SW.Evaluate(LINK).stale) -- under a day: only seen today counts
+      SW.db.staleHours = 48
+      env.ages[ITEM] = 2
+      assert.is_false(SW.Evaluate(LINK).stale)
+      env.ages[ITEM] = 3
+      assert.is_true(SW.Evaluate(LINK).stale)
     end)
 
     it("still treats prices over 21 days old as stale under the hours rule", function()
@@ -128,7 +135,16 @@ describe("SW.Evaluate", function()
       assert.is_false(SW.Evaluate(LINK).stale)
       env.faction = "Horde"
       assert.is_nil(SW.LastScan())
-      assert.is_true(SW.Evaluate(LINK).stale) -- no Horde update, so the day rule: 5 days is stale
+      assert.is_true(SW.Evaluate(LINK).stale) -- no Horde update, so the item's age: 5 days is stale
+    end)
+
+    it("moves saved settings from before 2.0.0 to the hours-only rule", function()
+      SW = wow.load(FILES, { savedDB = { staleDays = 3, staleHours = 0 } })
+      assert.equals(24, SW.db.staleHours) -- hours was off: the default
+      assert.is_nil(SW.db.staleDays)
+      SW = wow.load(FILES, { savedDB = { staleDays = 1, staleHours = 36 } })
+      assert.equals(36, SW.db.staleHours) -- hours was on: kept
+      assert.is_nil(SW.db.staleDays)
     end)
   end)
 

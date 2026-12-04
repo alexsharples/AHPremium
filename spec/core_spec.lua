@@ -117,17 +117,26 @@ describe("SW.Evaluate", function()
       assert.is_false(SW.Evaluate(LINK).stale)
     end)
 
-    it("turns the hours into whole days for the item's age when no scan is recorded", function()
+    it("turns the hours into whole days, at least 1, for the item's age when no scan is recorded", function()
       SW.db.staleHours = 2
-      env.prices[ITEM], env.ages[ITEM] = 200, 0
-      assert.is_false(SW.Evaluate(LINK).stale)
-      env.ages[ITEM] = 1
-      assert.is_true(SW.Evaluate(LINK).stale) -- under a day: only seen today counts
+      env.prices[ITEM], env.ages[ITEM] = 200, 1
+      assert.is_false(SW.Evaluate(LINK).stale) -- under a day still allows yesterday
+      env.ages[ITEM] = 2
+      assert.is_true(SW.Evaluate(LINK).stale)
       SW.db.staleHours = 48
       env.ages[ITEM] = 2
       assert.is_false(SW.Evaluate(LINK).stale)
       env.ages[ITEM] = 3
       assert.is_true(SW.Evaluate(LINK).stale)
+    end)
+
+    it("doesn't make every price stale at the day rollover with a limit under 24 hours", function()
+      SW.db.staleHours = 6
+      env.prices[ITEM], env.ages[ITEM] = 200, 0
+      env.scanUpdate()
+      env.now = env.now + 600
+      env.ages[ITEM] = 1 -- Auctionator's day has ticked over since the scan
+      assert.is_false(SW.Evaluate(LINK).stale)
     end)
 
     it("still treats prices over 21 days old as stale under the hours rule", function()

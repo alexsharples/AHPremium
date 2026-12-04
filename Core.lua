@@ -6,7 +6,7 @@ SW.AH_CUT = 0.05
 
 SW.defaults = {
   thresholdPct = 10, -- AH net must beat vendor by this many percent
-  staleHours = 24, -- 1 to 48: stale when Auctionator last updated this realm and faction longer ago
+  staleHours = 24, -- 1 to 48: stale when Auctionator last updated this realm and faction longer ago, or the item is older in whole days (at least 1)
   includeJunk = false, -- grey (poor quality) items are skipped unless this is on
   showTooltip = true,
   showPriceBreakdown = false, -- price lines under the tooltip verdict
@@ -70,13 +70,15 @@ end
 -- Whether an AH price of this age (Auctionator's, in days) is stale. Shared by
 -- SW.Evaluate and the bar prices in Smelting.lua, so both follow one rule.
 -- Auctionator returns nil for age when the last sighting was over 21 days ago.
--- The item's own age must be within the hours limit in whole days: 6 hours means
--- seen today, 24 means today or yesterday. Once an update is recorded for this
--- realm and faction, its time must be within the limit too. Both are needed
--- because any search, even for one item, counts as an update.
+-- The item's own age must be within the hours limit in whole days, and at least
+-- 1 so a limit under 24 hours doesn't make every price stale at the day
+-- rollover: up to 47 hours means seen today or yesterday, 48 means up to 2 days
+-- ago. Once an update is recorded for this realm and faction, its time must be
+-- within the limit too. Both are needed because any search, even for one item,
+-- counts as an update.
 function SW.IsStale(age)
   if age == nil then return true end
-  if age > math.floor(SW.db.staleHours / 24) then return true end
+  if age > math.max(1, math.floor(SW.db.staleHours / 24)) then return true end
   local last = SW.LastScan()
   return last ~= nil and time() - last > SW.db.staleHours * 3600
 end
@@ -109,7 +111,7 @@ end
 --   ahPrice / vendorPrice: per item, copper. ahNet is ahPrice after the AH cut.
 --   pct: ahNet / vendorPrice - 1, or the best bar's for "smelt" (nil when vendorPrice is 0)
 --   stale: from SW.IsStale. True when the item is older than staleHours in whole
---     days, or this realm and faction's last Auctionator update is older than
+--     days (at least 1), or this realm and faction's last Auctionator update is older than
 --     staleHours (prices over 21 days old are always stale)
 --   smelt: bar prices for ores the player can smelt; smeltBar: the best, when verdict is "smelt"
 --   rest: { verdict, pct, smeltBar, stale, saleChance } for ore left over when smeltBar.limit caps an alloy

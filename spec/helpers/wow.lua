@@ -12,7 +12,8 @@ function wow.link(id, name)
   return "|cffffffff|Hitem:" .. id .. "::::::::::::|h[" .. (name or "Item") .. "]|h|r"
 end
 
--- files: list of addon files, loaded in TOC order. Returns SW and env, where env holds
+-- files: list of addon files, loaded in TOC order. opts.savedDB stands in for
+-- AHPremiumDB as saved by an earlier session. Returns SW and env, where env holds
 -- the tables tests fill in:
 --   items[id] = { name, quality, sellPrice, bindType }  (missing: info not cached)
 --   prices[id], ages[id]  Auctionator price (copper) and age (days, nil when > 21 days)
@@ -30,7 +31,7 @@ function wow.load(files, opts)
     now = 1700000000, faction = "Alliance" }
   local scanCallback
 
-  _G.AHPremiumDB, _G.AHPremiumCharDB, _G.AHPremium = nil, nil, nil
+  _G.AHPremiumDB, _G.AHPremiumCharDB, _G.AHPremium = opts.savedDB, nil, nil
   _G.time = function() return env.now end
   _G.date = os.date
   _G.GetRealmName = function() return "TestRealm" end

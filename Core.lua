@@ -31,6 +31,8 @@ local function initDB()
       AHPremiumDB[k] = v
     end
   end
+  -- The hours slider stops at 24. Earlier versions allowed up to 48.
+  if AHPremiumDB.staleHours > 24 then AHPremiumDB.staleHours = 24 end
   AHPremiumDB.vendorItems = AHPremiumDB.vendorItems or {} -- [itemID] = true, learned at vendors
   AHPremiumDB.lastScan = AHPremiumDB.lastScan or {} -- ["realm faction"] = time() of Auctionator's last price update
   SW.db = AHPremiumDB

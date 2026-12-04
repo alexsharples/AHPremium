@@ -2,6 +2,11 @@
 
 Changes to the AH Premium addon, newest first.
 
+## Unreleased
+
+- The two stale settings are clearer. They're now called "Item stale after (days)" and "Stale after AH visit (hours)", and the days setting is greyed out while the hours one is on, since the hours rule replaces it rather than adding to it.
+- "Stale after AH visit (hours)" now goes up to 24 instead of 48. If yours was set higher, it's now 24. For a longer limit, use the days setting.
+
 ## 1.4.0 (2026-12-04)
 
 - Looting and other bag changes no longer make AH Premium recheck bags that aren't open. No visible change, just less work.

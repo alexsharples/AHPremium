@@ -130,6 +130,13 @@ describe("SW.Evaluate", function()
       assert.is_nil(SW.LastScan())
       assert.is_true(SW.Evaluate(LINK).stale) -- no Horde update, so the day rule: 5 days is stale
     end)
+
+    it("brings a saved hours limit above 24 down to 24", function()
+      SW = wow.load(FILES, { savedDB = { staleHours = 48 } })
+      assert.equals(24, SW.db.staleHours)
+      SW = wow.load(FILES, { savedDB = { staleHours = 12 } })
+      assert.equals(12, SW.db.staleHours)
+    end)
   end)
 
   describe("with Journalator sale history", function()

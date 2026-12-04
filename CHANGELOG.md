@@ -2,7 +2,7 @@
 
 Changes to the AH Premium addon, newest first.
 
-## Unreleased
+## 2.1.0 (2026-12-04)
 
 - A quick AH search no longer makes every saved price fresh. A price now also needs Auctionator to have seen the item within "Prices stale after (hours)", counted in whole days and never less than one: today or yesterday, or up to 2 days ago at 48 hours. Older items with no auctions up show as stale, even straight after a full scan.
 

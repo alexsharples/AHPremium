@@ -22,22 +22,15 @@ local function register()
     Settings.SetOnValueChangedCallback("AHPremium_" .. key, onChange)
     local options = Settings.CreateSliderOptions(min, max, step)
     options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(v) return string.format(fmt, v) end)
-    return Settings.CreateSlider(category, setting, options, tip)
+    Settings.CreateSlider(category, setting, options, tip)
   end
 
   addSlider("thresholdPct", "AH premium over vendor",
     "How much more (after the 5% AH cut) the AH price must be than the vendor price before AH Premium says to sell on the AH.",
     0, 500, 5, "%d%%")
-  local daysInit = addSlider("staleDays", "Item stale after (days)",
-    "An item's AH price is marked stale, and gets no bag icon, when Auctionator last saw that item longer ago than this. Auctionator counts whole calendar days, so 0 means only prices seen today count as fresh. Greyed out while \"Stale after AH visit (hours)\" is on, because that rule replaces this one.",
-    0, 21, 1, "%d")
-  local hoursInit = addSlider("staleHours", "Stale after AH visit (hours)",
-    "Instead of each item's age, mark every price stale when your last Auctionator update on this realm and faction was longer ago than this. Any Auctionator search counts as an update, not only a full scan. 0 turns it off and uses the day limit. Prices Auctionator hasn't seen in over 21 days are always stale.",
-    0, 24, 1, "%d")
-  -- Grey out the day limit while the hours rule replaces it.
-  if daysInit and daysInit.SetParentInitializer and hoursInit then
-    daysInit:SetParentInitializer(hoursInit, function() return db.staleHours == 0 end)
-  end
+  addSlider("staleHours", "Prices stale after (hours)",
+    "Mark AH prices stale, dimmed and with no bag icon, when your last Auctionator update on this realm and faction was longer ago than this. Any Auctionator search counts as an update, not only a full scan. Until you've searched the AH on this faction, each item's own age is used instead, in whole days. Prices Auctionator hasn't seen in over 21 days are always stale.",
+    1, 48, 1, "%d")
   addCheckbox("showTooltip", "Show tooltip line", "Add the AH Premium verdict to item tooltips.")
   addCheckbox("showPriceBreakdown", "Show price breakdown",
     "Show the AH, vendor, stack and smelted prices under the tooltip line.")

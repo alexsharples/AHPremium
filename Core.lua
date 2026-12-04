@@ -70,15 +70,15 @@ end
 -- Whether an AH price of this age (Auctionator's, in days) is stale. Shared by
 -- SW.Evaluate and the bar prices in Smelting.lua, so both follow one rule.
 -- Auctionator returns nil for age when the last sighting was over 21 days ago.
--- Once an update is recorded for this realm and faction, its time decides. Until
--- then (a new faction, or the first login on this version), the item's own age
--- does, with the hours limit in whole days: 6 hours means seen today, 24 means
--- today or yesterday.
+-- The item's own age must be within the hours limit in whole days: 6 hours means
+-- seen today, 24 means today or yesterday. Once an update is recorded for this
+-- realm and faction, its time must be within the limit too. Both are needed
+-- because any search, even for one item, counts as an update.
 function SW.IsStale(age)
   if age == nil then return true end
+  if age > math.floor(SW.db.staleHours / 24) then return true end
   local last = SW.LastScan()
-  if last then return time() - last > SW.db.staleHours * 3600 end
-  return age > math.floor(SW.db.staleHours / 24)
+  return last ~= nil and time() - last > SW.db.staleHours * 3600
 end
 
 function SW.ItemID(link)
@@ -108,9 +108,9 @@ end
 --   verdict: "ah", "hold", "vendor", "smelt", "ahonly", "nodata"
 --   ahPrice / vendorPrice: per item, copper. ahNet is ahPrice after the AH cut.
 --   pct: ahNet / vendorPrice - 1, or the best bar's for "smelt" (nil when vendorPrice is 0)
---   stale: from SW.IsStale. True when this realm and faction's last Auctionator
---     update is older than staleHours, or, with none recorded, when the item is
---     older than staleHours in whole days (prices over 21 days old are always stale)
+--   stale: from SW.IsStale. True when the item is older than staleHours in whole
+--     days, or this realm and faction's last Auctionator update is older than
+--     staleHours (prices over 21 days old are always stale)
 --   smelt: bar prices for ores the player can smelt; smeltBar: the best, when verdict is "smelt"
 --   rest: { verdict, pct, smeltBar, stale, saleChance } for ore left over when smeltBar.limit caps an alloy
 --   saleChance, sold, failed: from Journalator's sale history, when it was used

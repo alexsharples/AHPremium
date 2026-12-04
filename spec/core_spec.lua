@@ -98,14 +98,23 @@ describe("SW.Evaluate", function()
       assert.is_false(SW.Evaluate(LINK).stale)
     end)
 
-    it("uses the hours rule instead once a scan is recorded", function()
+    it("adds the hours rule once a scan is recorded", function()
       SW.db.staleHours = 2
-      env.prices[ITEM], env.ages[ITEM] = 200, 5
+      env.prices[ITEM], env.ages[ITEM] = 200, 0
       env.scanUpdate()
       env.now = env.now + 3600
-      assert.is_false(SW.Evaluate(LINK).stale) -- 1h since the scan, despite age 5 days
+      assert.is_false(SW.Evaluate(LINK).stale) -- seen today, 1h since the scan
       env.now = env.now + 2 * 3600
-      assert.is_true(SW.Evaluate(LINK).stale)
+      assert.is_true(SW.Evaluate(LINK).stale) -- seen today, but 3h since the scan
+    end)
+
+    it("keeps an old price stale after a recent scan that didn't see the item", function()
+      SW.db.staleHours = 24
+      env.prices[ITEM], env.ages[ITEM] = 200, 5
+      env.scanUpdate()
+      assert.is_true(SW.Evaluate(LINK).stale) -- a one-item search doesn't freshen this
+      env.ages[ITEM] = 1
+      assert.is_false(SW.Evaluate(LINK).stale)
     end)
 
     it("turns the hours into whole days for the item's age when no scan is recorded", function()
@@ -130,12 +139,13 @@ describe("SW.Evaluate", function()
 
     it("keeps the last update per faction, as Auctionator keeps prices", function()
       SW.db.staleHours = 2
-      env.prices[ITEM], env.ages[ITEM] = 200, 5
+      env.prices[ITEM], env.ages[ITEM] = 200, 0
       env.scanUpdate() -- on Alliance
-      assert.is_false(SW.Evaluate(LINK).stale)
+      env.now = env.now + 3 * 3600
+      assert.is_true(SW.Evaluate(LINK).stale) -- Alliance update 3h ago
       env.faction = "Horde"
       assert.is_nil(SW.LastScan())
-      assert.is_true(SW.Evaluate(LINK).stale) -- no Horde update, so the item's age: 5 days is stale
+      assert.is_false(SW.Evaluate(LINK).stale) -- no Horde update, so only the item's age counts
     end)
 
     it("moves saved settings from before 2.0.0 to the hours-only rule", function()
@@ -217,10 +227,10 @@ describe("SW.Evaluate", function()
 
     it("judges the bar price by the same hours rule as the ore", function()
       prices()
-      env.ages[BAR] = 5
+      env.ages[BAR] = 0
       SW.db.staleHours = 2
       env.scanUpdate()
-      assert.equals("smelt", SW.Evaluate(ORE_LINK).verdict) -- 5 days old, but scanned just now
+      assert.equals("smelt", SW.Evaluate(ORE_LINK).verdict) -- seen today, scanned just now
       env.now = env.now + 3 * 3600
       assert.equals("ah", SW.Evaluate(ORE_LINK).verdict)
     end)

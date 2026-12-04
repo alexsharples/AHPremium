@@ -29,7 +29,7 @@ local function register()
     "How much more (after the 5% AH cut) the AH price must be than the vendor price before AH Premium says to sell on the AH.",
     0, 500, 5, "%d%%")
   addSlider("staleHours", "Prices stale after (hours)",
-    "Prices go stale this many hours after your last AH search. Stale prices are dimmed and get no bag icon.",
+    "Prices go stale this many hours after your last AH search, or after Auctionator last saw the item. Stale prices are dimmed and get no bag icon.",
     1, 48, 1, "%d")
   addCheckbox("showTooltip", "Show tooltip line", "Add the AH Premium verdict to item tooltips.")
   addCheckbox("showPriceBreakdown", "Show price breakdown",

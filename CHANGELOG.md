@@ -2,6 +2,10 @@
 
 Changes to the AH Premium addon, newest first.
 
+## Unreleased
+
+- A quick AH search no longer makes every saved price fresh. A price now also needs Auctionator to have seen the item within "Prices stale after (hours)", counted in whole days (24 hours means today or yesterday). Items with no auctions up show as stale, even straight after a full scan.
+
 ## 2.0.0 (2026-12-04)
 
 - The two stale settings are now one, "Prices stale after (hours)", from 1 to 48 hours. Prices count as fresh for that long after your last Auctionator search on your realm and faction. The days setting is gone. If you had the hours setting on, your value is kept. If not, it's now 24, about the same as the old 1-day default. Until you've searched the AH on a faction, each item's own age is used instead, in whole days.

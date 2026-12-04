@@ -18,13 +18,13 @@ AH Premium uses the prices [Auctionator](https://www.curseforge.com/wow/addons/a
 
 **Prices.** AH Premium doesn't scan the auction house. It reads each item's last-seen price and its age from Auctionator's public API, and the vendor price from the game's item info. Prices are per item, and the price breakdown adds a line for the whole stack.
 
-**The verdict.** The AH price, less the 5% AH cut, is compared with the vendor price. If it beats the vendor by at least the "AH premium over vendor" setting (10% by default), the tooltip reads "sell on AH (+X% over vendor)". Otherwise it reads "vendor it (AH +X%)". Items with no vendor price show "no vendor price, AH only", and items Auctionator hasn't seen show "no AH data".
+**The verdict.** The AH price, less the 5% AH cut, is compared with the vendor price. If it beats the vendor by at least the "AH premium over vendor" setting (10% by default), the tooltip reads "Sell on AH (+X% over vendor)". Otherwise it reads "Vendor it (AH +X%)". Items with no vendor price show "No vendor price, AH only", and items Auctionator hasn't seen show "No AH data".
 
 **Stale prices.** Auctionator only records the day it last saw an item. By default, a price older than "Item stale after (days)" (1 day) is stale. AH Premium also notes the clock time of each Auctionator update, per realm and faction, since Auctionator keeps separate prices for each faction on Forever. With "Stale after AH visit (hours)" above 0 (up to 24), that time decides instead, and the days setting is greyed out. Any Auctionator search counts as an update. Prices over 21 days old are always stale. A stale verdict is dimmed and tagged "(stale)", and gets no bag coin.
 
-**Smelting.** Classic ores get advice only for smelting recipes your character knows. If the bar's AH price, after the cut, beats the ore's AH price after the cut and clears the vendor threshold, the advice is "smelt to …, sell on AH". For Bronze and Steel, the other half's best price (AH or vendor, as a bar or as ore) is taken off the alloy's value, because smelting uses it up. Alloy advice is capped at the partners you carry. With more ore than partners, it reads "smelt N to …", with a second "the rest, …" line for the leftover ore. Bar prices must be fresh to count.
+**Smelting.** Classic ores get advice only for smelting recipes your character knows. If the bar's AH price, after the cut, beats the ore's AH price after the cut and clears the vendor threshold, the advice is "Smelt to …, sell on AH". For Bronze and Steel, the other half's best price (AH or vendor, as a bar or as ore) is taken off the alloy's value, because smelting uses it up. Alloy advice is capped at the partners you carry. With more ore than partners, it reads "Smelt N to …", with a second "The rest, …" line for the leftover ore. Bar prices must be fresh to count.
 
-**Sale history.** With Journalator's Statistics module loaded, AH Premium looks up how many times you've listed the item on this realm and how many sold. It needs at least 3 past listings. If today's AH price is above the most you've sold it for, the sale rate is scaled down to match. Below "Minimum sale rate" (50% by default), the advice becomes "hold, list later" if the expected return (sale rate × AH price after cut) still beats the vendor, and "vendor it" if it doesn't. Turn this off with "Use Journalator sale history".
+**Sale history.** With Journalator's Statistics module loaded, AH Premium looks up how many times you've listed the item on this realm and how many sold. It needs at least 3 past listings. If today's AH price is above the most you've sold it for, the sale rate is scaled down to match. Below "Minimum sale rate" (50% by default), the advice becomes "Hold, list later" if the expected return (sale rate × AH price after cut) still beats the vendor, and "Vendor it" if it doesn't. Turn this off with "Use Journalator sale history".
 
 **What's skipped.**
 - Soulbound, bind-on-pickup and quest items
@@ -48,7 +48,7 @@ Type `/ahp`, or open Esc > Options > AddOns > AH Premium. Turn on "Show price br
 
 [Auctionator](https://www.curseforge.com/wow/addons/auctionator) must be installed and enabled. AH Premium doesn't collect prices itself. It reads the ones Auctionator saves, so the addon won't load without it.
 
-Install Auctionator first, then run a scan at the auction house (Auctionator's full scan, or just search for the items you care about). Items Auctionator hasn't seen show "no AH data".
+Install Auctionator first, then run a scan at the auction house (Auctionator's full scan, or just search for the items you care about). Items Auctionator hasn't seen show "No AH data".
 
 ## Install
 

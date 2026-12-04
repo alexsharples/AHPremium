@@ -62,7 +62,8 @@ local function verdictLine(prefix, v)
     text = text .. " (stale)"
     cr, cg, cb = cr * 0.6, cg * 0.6, cb * 0.6
   end
-  return prefix .. text, cr, cg, cb
+  -- Sentence case: capitalise the first letter of the whole line.
+  return ((prefix .. text):gsub("^%l", string.upper)), cr, cg, cb
 end
 
 local function addLines(tooltip, data)
@@ -93,9 +94,9 @@ local function addLines(tooltip, data)
   local r = SW.Evaluate(link, bound or tooltipSaysBound(data, isRecipe), notInBags)
   if not r then return end
 
-  tooltip:AddLine(verdictLine("AH Premium: ", r))
+  tooltip:AddLine(verdictLine("", r))
   if r.rest and r.rest.verdict then
-    tooltip:AddLine(verdictLine("AH Premium: the rest, ", r.rest))
+    tooltip:AddLine(verdictLine("the rest, ", r.rest))
   end
   if not SW.db.showPriceBreakdown then
     tooltip:Show()

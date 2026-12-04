@@ -5,6 +5,7 @@ Changes to the AH Premium addon, newest first.
 ## Unreleased
 
 - The two stale settings are clearer. They're now called "Item stale after (days)" and "Stale after AH visit (hours)", and the days setting is greyed out while the hours one is on, since the hours rule replaces it rather than adding to it.
+- Shorter tooltip lines. The "AH Premium:" label in front of the advice is gone, and the advice starts with a capital, for example "Sell on AH (+42% over vendor)". The colours are the same as before.
 - "Stale after AH visit (hours)" now goes up to 24 instead of 48. If yours was set higher, it's now 24. For a longer limit, use the days setting.
 
 ## 1.4.0 (2026-12-04)
